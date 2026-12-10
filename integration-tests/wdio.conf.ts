@@ -31,7 +31,7 @@ async function enableExtensionForPrivateMode() {
   // Expand extension settings
   const addonId = 'known-sites@marcono1234.invalid'
   // Note: Select child `div` here because `addon-card` itself is apparently not clickable?
-  await $(`addon-card[addon-id="${addonId}"] div:first-child`).click()
+  await $(`addon-card[addon-id="${addonId}"] > div:first-child`).click()
   // Allow running in private mode
   await $(
     `addon-card[addon-id="${addonId}"] span[data-l10n-id="addon-detail-private-browsing-allow"]`,

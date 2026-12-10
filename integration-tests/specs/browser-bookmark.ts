@@ -16,7 +16,7 @@ async function addBookmarkEntry(
         }
         // @ts-expect-error: does not know about web-extension types
         // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-        await browser.bookmarks.create(args)
+        await window.browser.bookmarks.create(args)
       },
       url,
       title,

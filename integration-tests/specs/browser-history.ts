@@ -16,7 +16,7 @@ async function addHistoryEntry(
         }
         // @ts-expect-error: does not know about web-extension types
         // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-        await browser.history.addUrl(args)
+        await window.browser.history.addUrl(args)
       },
       url,
       title,
@@ -29,7 +29,7 @@ async function removeHistoryEntry(url: string) {
     await browser.execute(async (url) => {
       // @ts-expect-error: does not know about web-extension types
       // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-      await browser.history.deleteUrl({ url: url })
+      await window.browser.history.deleteUrl({ url: url })
     }, url)
   })
 }
@@ -45,7 +45,7 @@ async function getHistoryEntries(text: string): Promise<string[]> {
         }
         // @ts-expect-error: does not know about web-extension types
         // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-        const entries = (await browser.history.search({
+        const entries = (await window.browser.history.search({
           text: text,
         })) as HistoryItem[]
         return entries.map((e) => e.url).filter((url) => url !== undefined)

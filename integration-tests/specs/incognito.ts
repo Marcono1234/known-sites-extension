@@ -16,7 +16,7 @@ async function assertIncognitoWindow() {
       await browser.execute(async () => {
         // @ts-expect-error: does not know about web-extension types
         // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-        return (await browser.windows.getCurrent()).incognito as boolean
+        return (await window.browser.windows.getCurrent()).incognito as boolean
       }),
   )
   if (incognito !== true) {
@@ -35,7 +35,7 @@ async function openIncognitoWindow() {
     await browser.execute(async () => {
       // @ts-expect-error: does not know about web-extension types
       // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-      await browser.windows.create({
+      await window.browser.windows.create({
         incognito: true,
       })
     })
