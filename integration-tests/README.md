@@ -16,6 +16,11 @@ This means:
    (the integration tests use the built extension from the `../web-ext-artifacts` directory; make sure it only contains a single file)
 2. Run `npm run wdio` (or alternatively only run [specific tests](https://webdriver.io/docs/organizingsuites/#run-selected-tests))
 
+> [!IMPORTANT]
+> When running individual tests with `npx wdio wdio.conf.js --spec ...` it seems that spec pattern overrides the `wdio:specs` config in the [`wdio.conf.ts` file](./wdio.conf.ts). This means the tests might be run in an Incognito browser even though they are normally supposed to run only in a non-Incognito browser (respectively create Incognito windows manually themselves).
+>
+> This can lead to spurious test failures which do not occur when using `npm run wdio`.
+
 ## Implementation notes
 
 - The tests launch separate clean Firefox instances, install the extension and run tests\

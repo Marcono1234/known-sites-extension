@@ -176,6 +176,9 @@ browser.history.onVisitRemoved.addListener((removed) => {
       const domain = parseDomain(url, true)
       if (domain !== null) {
         knownDomainsCache.remove(domain)
+        // Note: Could also try to remove from `incognitoKnownDomainsCache`, but the use
+        // case would be a be bit weird since Incognito mode does not create history
+        // entries in the first place
       }
     })
   }
