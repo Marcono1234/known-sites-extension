@@ -1,19 +1,15 @@
 import url from 'node:url'
 import path from 'node:path'
-import fs from 'node:fs/promises'
-
-import DummyHttpServerService from './services/dummy-http-server.ts'
+import fs from 'node:fs'
 
 // See also https://webdriver.io/docs/extension-testing/web-extensions/#firefox
-async function getExtensionFilePath(): Promise<string> {
+function getExtensionFilePath(): string {
   const extensionsDir = url.fileURLToPath(
     new URL('../web-ext-artifacts', import.meta.url),
   )
-  const extensionsFiles = await Array.fromAsync(
-    fs.glob('known_sites-*.zip', {
-      cwd: extensionsDir,
-    }),
-  )
+  const extensionsFiles = fs.globSync('known_sites-*.zip', {
+    cwd: extensionsDir,
+  })
   if (extensionsFiles.length !== 1) {
     throw Error(
       `expected one extension file, found: ${extensionsFiles.toString()}`,
@@ -44,9 +40,8 @@ async function enableExtensionForPrivateMode() {
 async function installExtension(capabilities: WebdriverIO.Capabilities) {
   const browserName = capabilities.browserName
   if (browserName === 'firefox') {
-    const extensionFilePath = await getExtensionFilePath()
-    const extension = await fs.readFile(extensionFilePath)
-    await browser.installAddOn(extension.toString('base64'), true)
+    const extensionFilePath = getExtensionFilePath()
+    await browser.installExtension(extensionFilePath)
   } else {
     // Could probably support other browsers as well (see also WebdriverIO docs), but
     // currently this extension is mainly developed for Firefox
@@ -140,9 +135,6 @@ export const config: WebdriverIO.Config = {
 
   logLevel: 'warn',
 
-  // Test runner services
-  services: [[DummyHttpServerService, {}]],
-
   // Test framework
   framework: 'mocha',
 
@@ -163,6 +155,32 @@ export const config: WebdriverIO.Config = {
   // Retry the whole spec (instead of individual tests) since the spec is stateful and might have modified browser
   // state already (e.g. cache of 'known sites' tracked by the extension)
   specFileRetries: 2,
+
+  // Set up mocking in `beforeSuite()` instead of `before()`, otherwise it seems this might run before installation
+  // of the extension, and then installation fails with cryptic error
+  beforeSuite: async () => {
+    // Content of opened websites does not actually matter for the integration tests (and for `.invalid` URLs must
+    // cancel request, otherwise browser shows a network error page, and URL assertions in tests fail), therefore
+    // provide mock responses
+    const mock = await browser.mock('**')
+    mock.respond(
+      `<!doctype html>
+        <html lang="en">
+          <head>
+            <title>Dummy Page</title>
+          </head>
+          <body>
+            <h1>Dummy Page</h1>
+          </body>
+        </html>`,
+      {
+        fetchResponse: false,
+        statusCode: 200,
+        headers: { 'Content-Type': 'text/html' },
+      },
+      false, // apply for all requests
+    )
+  },
 
   // Note: If this fails, it might not actually cause test execution to fail, see https://github.com/webdriverio/webdriverio/issues/12138
   /** Executed before test execution */

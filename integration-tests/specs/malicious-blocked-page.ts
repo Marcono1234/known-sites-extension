@@ -3,7 +3,6 @@ import { describe } from 'mocha'
 
 import {
   blockedPage,
-  onceDialog,
   registerDialogHandler,
   translations,
 } from '../src/test-helper.ts'
@@ -164,7 +163,7 @@ describe('malicious blocked page URL', () => {
     }
 
     let htmlInjectionMessage: string | null = null
-    onceDialog(async (dialog) => {
+    browser.once('dialog', async (dialog) => {
       // Also specify a fallback message in case `message()` is for whatever reason null,
       // to still detect that dialog appeared
       htmlInjectionMessage = dialog.message() || 'no message'

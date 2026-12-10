@@ -3,11 +3,7 @@
     "moduleResolution": "nodenext",
     "module": "nodenext",
     "target": "es2022",
-    "lib": [
-      "es2022",
-      "ESNext.Array", // for `Array.fromAsync` usage
-      "dom"
-    ],
+    "lib": ["es2022", "dom"],
     "types": [
       "node",
       "@wdio/globals/types",
@@ -24,5 +20,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["wdio.conf.ts", "services", "src", "specs"]
+  "include": ["wdio.conf.ts", "src", "specs"]
 }

@@ -112,6 +112,7 @@ describe('browser history', () => {
     await browser.url(url1)
     await expect(browser).toHaveUrl(url1)
 
+    await removeHistoryEntry(url1)
     await removeHistoryEntry(url2)
     // Should be blocked now since all history entries for domain were removed
     await browser.url(url1)
