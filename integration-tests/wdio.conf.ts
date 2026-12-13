@@ -83,6 +83,29 @@ import browserConfig from './browser-config.json' with { type: 'json' }
  */
 const CACHE_DIR = 'cache-dir'
 
+function createFirefoxCapabilities(
+  firefoxArgs: string[] | undefined = undefined,
+  wdioSpecs: string[] | undefined = undefined,
+): WebdriverIO.Capabilities {
+  return {
+    browserName: 'firefox',
+    browserVersion: browserConfig.firefoxVersion,
+    'moz:firefoxOptions': {
+      prefs: {
+        // Explicitly specify locale to not be affected by browser default locale / OS locale
+        // (assumes that en-US is already available for this Firefox installation)
+        'intl.locale.requested': LOCALE_EN_US,
+      },
+      args: firefoxArgs,
+    },
+    'wdio:geckodriverOptions': {
+      cacheDir: CACHE_DIR,
+      geckoDriverVersion: browserConfig.geckodriverVersion,
+    },
+    'wdio:specs': wdioSpecs,
+  }
+}
+
 export const config: WebdriverIO.Config = {
   runner: 'local',
   tsConfigPath: './tsconfig.json',
@@ -92,45 +115,18 @@ export const config: WebdriverIO.Config = {
 
   maxInstances: 4,
   capabilities: [
-    {
-      browserName: 'firefox',
-      browserVersion: browserConfig.firefoxVersion,
-      'moz:firefoxOptions': {
-        prefs: {
-          // Explicitly specify locale to not be affected by browser default locale / OS locale
-          // (assumes that en-US is already available for this Firefox installation)
-          'intl.locale.requested': LOCALE_EN_US,
-        },
-      },
-      'wdio:geckodriverOptions': {
-        cacheDir: CACHE_DIR,
-        geckoDriverVersion: browserConfig.geckodriverVersion,
-      },
-    },
+    createFirefoxCapabilities(),
     // Separate configuration which runs a subset of the tests in a Firefox Private mode window
-    {
-      browserName: 'firefox',
-      browserVersion: browserConfig.firefoxVersion,
-      'moz:firefoxOptions': {
-        prefs: {
-          // Explicitly specify locale to not be affected by browser default locale / OS locale
-          // (assumes that en-US is already available for this Firefox installation)
-          'intl.locale.requested': LOCALE_EN_US,
-        },
-        args: [
-          // Run in Private mode, see https://wiki.mozilla.org/Firefox/CommandLineOptions#-private-window
-          '-private-window',
-        ],
-      },
-      'wdio:geckodriverOptions': {
-        cacheDir: CACHE_DIR,
-        geckoDriverVersion: browserConfig.geckodriverVersion,
-      },
-      'wdio:specs': [
+    createFirefoxCapabilities(
+      [
+        // Run in Private mode, see https://wiki.mozilla.org/Firefox/CommandLineOptions#-private-window
+        '-private-window',
+      ],
+      [
         // Only run a subset of all tests in Private mode
         'basic.ts',
       ],
-    },
+    ),
   ],
 
   logLevel: 'warn',
