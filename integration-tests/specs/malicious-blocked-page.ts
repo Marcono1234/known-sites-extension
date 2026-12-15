@@ -10,7 +10,11 @@ import {
 describe('malicious blocked page URL', () => {
   // Note: This test causes a warning to be logged in the webdriver logs, for the
   // intentional error message from the extension page
-  it('wrong token, no reopen', async () => {
+  /*
+   * TODO: Skipped because dialog handler fails in recent Firefox versions
+   * See TODO for `registerDialogHandler`
+   */
+  it.skip('wrong token, no reopen', async () => {
     await browser.url('https://wrong-token.invalid')
     await blockedPage.expectBlockedPage('wrong-token.invalid')
     const url = await browser.getUrl()
@@ -48,7 +52,11 @@ describe('malicious blocked page URL', () => {
   // Tests behavior when blocked page has wrong token, and user chooses to reopen unknown site
   // Note: This test causes a warning to be logged in the webdriver logs, for the
   // intentional error message from the extension page
-  it('wrong token, reopen', async () => {
+  /*
+   * TODO: Skipped because dialog handler fails in recent Firefox versions
+   * See TODO for `registerDialogHandler`
+   */
+  it.skip('wrong token, reopen', async () => {
     const unknownUrl =
       'https://wrong-token-reopen.invalid/test?test=%C3%A4#section'
     await browser.url(unknownUrl)
@@ -78,20 +86,19 @@ describe('malicious blocked page URL', () => {
     // Should have opened blocked URL
     await expect(browser).toHaveUrl(unknownUrl)
 
-    // TODO: This does not work; in the launched browser the navigation works correctly, but somehow
-    // for this `back()` call webdriver seems to erroneously stay on the current URL (and duplicate
-    // it in history?); can be seen when using `await browser.pause(...)` after `back()` for debugging
-    /*
     await browser.back()
     // Should have opened original blocked page, not the one with wrong token
     await blockedPage.expectBlockedPage('wrong-token-reopen.invalid')
-    */
   })
 
   // Tests behavior when blocked page has wrong token, and URL protocol of unknown site is unsupported
   // Note: This test causes a warning to be logged in the webdriver logs, for the
   // intentional error message from the extension page
-  it('wrong token, unsupported URL', async () => {
+  /*
+   * TODO: Skipped because dialog handler fails in recent Firefox versions
+   * See TODO for `registerDialogHandler`
+   */
+  it.skip('wrong token, unsupported URL', async () => {
     await browser.url('https://wrong-token-unsupported-url.invalid')
     await blockedPage.expectBlockedPage('wrong-token-unsupported-url.invalid')
     const url = await browser.getUrl()
@@ -163,12 +170,13 @@ describe('malicious blocked page URL', () => {
     }
 
     let htmlInjectionMessage: string | null = null
-    browser.once('dialog', async (dialog) => {
+    const dialogHandler = async (dialog: WebdriverIO.Dialog) => {
       // Also specify a fallback message in case `message()` is for whatever reason null,
       // to still detect that dialog appeared
       htmlInjectionMessage = dialog.message() || 'no message'
       await dialog.dismiss()
-    })
+    }
+    browser.once('dialog', dialogHandler)
     await browser.url(modifiedUrl)
 
     await blockedPage.expectInnerHtml(
@@ -177,6 +185,9 @@ describe('malicious blocked page URL', () => {
     )
     // No dialog should have appeared, respectively no HTML injection should have occurred
     expect(htmlInjectionMessage).toBeNull()
+    // TODO(wdio): Type declaration for `off` (and `removeListener`) is wrong; does not allow async function
+    /* eslint-disable-next-line @typescript-eslint/no-misused-promises */
+    browser.off('dialog', dialogHandler)
   }
 
   it('HTML injection', async () => {

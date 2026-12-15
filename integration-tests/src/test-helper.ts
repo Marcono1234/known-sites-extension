@@ -33,14 +33,32 @@ export async function runAsExtension<T>(f: () => Promise<T>): Promise<T> {
  *
  * @param dialogAction called when the dialog has the expected type and message; should either accept
  *    or dismiss the dialog
+ *
+ *    **Important:** This action should complete as fast as possible. Currently WebdriverIO does not
+ *    wait until the dialog handler completes, so if it takes too long subsequent actions can fail
+ *    with "unexpected alert open".
  * @returns promise which is resolved when the expected dialog appeared, and is rejected when an
  *    unexpected dialog appeared
+ */
+/*
+ * TODO: Does not work in recent Firefox versions; dialog handler fails with:
+ * > WebDriver Bidi command "browsingContext.handleUserPrompt" failed with error: unsupported operation - The command does not support browsing contexts in privileged scope
+ *
+ * (can only be seen with the additional debug logging below)
+ * See https://stackoverflow.com/q/80023173
  */
 export async function registerDialogHandler(
   expectedType: 'alert' | 'confirm' | 'prompt',
   expectedMessage: string,
   dialogAction: (dialog: WebdriverIO.Dialog) => Promise<void>,
 ): Promise<void> {
+  // Perform debug logging here; otherwise if something fails and the dialog is not
+  // closed, it can happen that nothing is logged and subsequent actions fail with
+  // error "unexpected alert open"
+  function logDebug(message: string, ...args: unknown[]) {
+    console.log('DEBUG dialog: %s', message, ...args)
+  }
+
   return new Promise<void>((resolve, reject) => {
     browser.once('dialog', async (dialog) => {
       const type = dialog.type()
@@ -50,9 +68,13 @@ export async function registerDialogHandler(
         expect(type).toBe(expectedType)
         expect(message).toBe(expectedMessage)
 
+        logDebug('before dialog action')
         await dialogAction(dialog)
+        logDebug('after dialog action')
         resolve()
       } catch (error) {
+        logDebug('failed', error)
+
         // Dismiss in case of wrong type or message; https://webdriver.io/docs/api/dialog/ says must always
         // accept or dismiss to avoid freezing page
         await dialog.dismiss()

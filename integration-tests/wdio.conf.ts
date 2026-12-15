@@ -18,16 +18,17 @@ function getExtensionFilePath(): string {
   return path.join(extensionsDir, extensionsFiles[0])
 }
 
-// Note: This is rather brittle; if this breaks for newer Firefox versions remove this
-// and the corresponding Private mode capabilities test setup
+// TODO(wdio): Use proper WebdriverIO API for this once available, see
+// https://github.com/Marcono1234/known-sites-extension/issues/129
 async function enableExtensionForPrivateMode() {
   await browser.url('about:addons')
   // Open extensions tab
-  await $('button[viewid="addons://list/extension"]').click()
+  await $(
+    'moz-page-nav-button[id="category-extension"][view="extension"]',
+  ).click()
   // Expand extension settings
   const addonId = 'known-sites@marcono1234.invalid'
-  // Note: Select child `div` here because `addon-card` itself is apparently not clickable?
-  await $(`addon-card[addon-id="${addonId}"] > div:first-child`).click()
+  await $(`addon-card[addon-id="${addonId}"]`).click()
   // Allow running in private mode
   await $(
     `addon-card[addon-id="${addonId}"] span[data-l10n-id="addon-detail-private-browsing-allow"]`,
@@ -95,12 +96,27 @@ function createFirefoxCapabilities(
         // Explicitly specify locale to not be affected by browser default locale / OS locale
         // (assumes that en-US is already available for this Firefox installation)
         'intl.locale.requested': LOCALE_EN_US,
+        // Prevent Windows notifications for pinning to taskbar, and overwriting start menu entries
+        // See https://github.com/puppeteer/puppeteer/issues/15983
+        // TODO(wdio): Remove once these are included in Puppeteer (transitively through WebdriverIO)
+        'browser.bypassAutoTriggerActions': true,
+        'browser.privateWindowSeparation.enabled': false,
       },
       args: firefoxArgs,
     },
     'wdio:geckodriverOptions': {
       cacheDir: CACHE_DIR,
       geckoDriverVersion: browserConfig.geckodriverVersion,
+      /*
+       * It seems for recent Firefox versions system access is required for the tests; otherwise
+       * - cannot perform any assertions on the extension blocked page
+       * - cannot use test-helper's `runAsExtension`
+       * - cannot test behavior when opening `about:...` tabs
+       *
+       * See https://source.firefox.dev/docs/testing/geckodriver/Flags.html#allow-system-access
+       */
+      // @ts-expect-error: WebdriverIO type declarations don't include this, but it is properly passed to Geckodriver
+      allowSystemAccess: true,
     },
     'wdio:specs': wdioSpecs,
   }

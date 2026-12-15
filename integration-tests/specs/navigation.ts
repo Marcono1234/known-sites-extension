@@ -4,6 +4,29 @@ import { describe } from 'mocha'
 import { blockedPage } from '../src/test-helper.ts'
 
 describe('navigation', () => {
+  // TODO: Check if this is still needed in more recent Firefox versions
+  /**
+   * Alternative to `browser.back()` and `browser.forward()`.
+   *
+   * Some (but not all?) calls to `back()` and `forward()` fail with the following
+   * error in recent Firefox versions:
+   * > The command does not support browsing contexts in privileged scope
+   *
+   * Probably related to `allowSystemAccess: true` in `wdio.conf.ts`.
+   * See also https://stackoverflow.com/q/80023173
+   */
+  async function navigate(direction: 'back' | 'forward') {
+    // For some reason `browsingContextTraverseHistory` is not restricted?
+    // Not sure if that is an oversight in the Firefox implementation, or if `back()`
+    // and `forward()` are not supposed to fail in the first place
+    // If this here fails as well, could try `browser.execute(...)` and `history.back()`
+    // respectively `history.forward()`
+    await browser.browsingContextTraverseHistory({
+      context: await browser.getWindowHandle(),
+      delta: direction === 'back' ? -1 : 1,
+    })
+  }
+
   it('button go back', async () => {
     const domain1 = 'first.invalid'
     const domain2 = 'second.invalid'
@@ -73,14 +96,14 @@ describe('navigation', () => {
     await browser.url(`https://${domain2}`)
     await blockedPage.expectBlockedPage(domain2, 'back')
 
-    await browser.back()
+    await navigate('back')
     // Navigated to first blocked page
     await blockedPage.expectBlockedPage(domain1, 'back')
 
-    await browser.back()
+    await navigate('back')
     await expect(browser).toHaveUrl('about:newtab')
 
-    await browser.forward()
+    await navigate('forward')
     await blockedPage.expectBlockedPage(domain1, 'back')
 
     // Should still be blocked when opening again
@@ -105,7 +128,7 @@ describe('navigation', () => {
     // Blocked page should not have been recorded in history after "Open" button was pressed
     await expect(browser).toHaveUrl('about:newtab')
 
-    await browser.forward()
+    await navigate('forward')
     await expect(browser).toHaveUrl('https://navigate-open.invalid/')
   })
 })

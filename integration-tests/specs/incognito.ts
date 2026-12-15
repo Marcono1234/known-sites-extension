@@ -214,7 +214,11 @@ describe('incognito mode', () => {
     await browser.closeWindow()
   })
 
-  it('open incognito, already incognito', async () => {
+  /*
+   * TODO: Skipped because dialog handler fails in recent Firefox versions
+   * See TODO for `registerDialogHandler`
+   */
+  it.skip('open incognito, already incognito', async () => {
     // Open and switch to incognito window
     const handles = await executeAndGetWindowHandles(openIncognitoWindow)
     await browser.switchToWindow(handles.new)
