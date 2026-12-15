@@ -2,12 +2,17 @@
 
 import eslint from '@eslint/js'
 import ts_eslint from 'typescript-eslint'
-import { defineConfig, globalIgnores } from 'eslint/config'
+import { defineConfig, includeIgnoreFile } from 'eslint/config'
 import eslintConfigPrettier from 'eslint-config-prettier/flat'
+import { fileURLToPath } from 'node:url'
+
+/** @type {string} */
+// ESLint seems to be unable to determine the type of this Node.js function
+// eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-assignment
+const gitignorePath = fileURLToPath(new URL('.gitignore', import.meta.url))
 
 export default defineConfig([
-  // Ignore generated JavaScript files
-  globalIgnores(['extension/**/*.js']),
+  includeIgnoreFile(gitignorePath, { gitignoreResolution: true }),
   {
     // Only cover extension TypeScript source; integration-tests have dedicated ESLint config
     files: ['eslint.config.mjs', 'typescript-src/**/*.ts'],

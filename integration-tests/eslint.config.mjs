@@ -2,12 +2,15 @@
 
 import eslint from '@eslint/js'
 import ts_eslint from 'typescript-eslint'
-import { defineConfig, globalIgnores } from 'eslint/config'
+import { defineConfig, includeIgnoreFile } from 'eslint/config'
 import wdio_eslint from 'eslint-plugin-wdio'
 import eslintConfigPrettier from 'eslint-config-prettier/flat'
+import { fileURLToPath } from 'node:url'
+
+const gitignorePath = fileURLToPath(new URL('.gitignore', import.meta.url))
 
 export default defineConfig([
-  globalIgnores(['cache-dir/']),
+  includeIgnoreFile(gitignorePath, { gitignoreResolution: true }),
   eslint.configs.recommended,
   ts_eslint.configs.recommendedTypeChecked,
   {
