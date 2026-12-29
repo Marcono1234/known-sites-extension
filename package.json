@@ -11,7 +11,7 @@
     "lint": "npx eslint --config ./eslint.config.mjs . && npx prettier . --check",
     "lint-web-ext": "web-ext lint --source-dir extension",
     "copy-polyfill": "node -e \"const fs = require('fs'); fs.mkdirSync('./extension/web-ext-polyfill', { recursive: true }); fs.copyFileSync('./node_modules/webextension-polyfill/dist/browser-polyfill.js', './extension/web-ext-polyfill/browser-polyfill.js');\"",
-    "package": "npm clean-install && npm run copy-polyfill && npm --workspace=typescript-src run build && web-ext build --overwrite-dest --source-dir extension"
+    "package": "npm clean-install && npm run copy-polyfill && npm --workspace=typescript-src/background-scripts run build && npm --workspace=typescript-src/pages-scripts run build && web-ext build --overwrite-dest --source-dir extension"
   },
   "dependencies": {
     "typescript": "6.0.3",
